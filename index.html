@@ -385,10 +385,10 @@
       const text = await file.text();
       const parsed = JSON.parse(text);
       applyFallbackImportedData(parsed);
-      if (typeof cancelEdit === 'function') cancelEdit();
-      if (typeof render === 'function') render();
-      else location.reload();
+
+      // Reinitialize app from localStorage so ledger-app.js picks updated entries/notes
       setCloudStatus('File loaded');
+      location.reload();
     }
 
     loadCloudConfig();
@@ -417,7 +417,8 @@
     const openBtn = document.getElementById('openFileBtn');
     if (openBtn) {
       openBtn.addEventListener('click', (e) => {
-        // Always use robust fallback picker to avoid browser/API mismatch issues
+        // Use fallback only when File System Access API is unavailable
+        if (window.showOpenFilePicker) return; // let ledger-app.js handle
         e.preventDefault();
         e.stopImmediatePropagation();
         openFileFallbackInput?.click();
