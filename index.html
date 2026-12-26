@@ -126,13 +126,14 @@
       <p>My personal gold buying, selling & monthly P&L tracker.</p>
     </div>
     <div class="header-actions">
-      <button class="ghost" id="openFileBtn">Open File</button>
-      <button class="ghost" id="saveFileBtn">Save File</button>
-      <button class="ghost" id="exportExcelBtn">Export Excel</button>
-      <button class="ghost" id="exportJpegBtn">Export JPEG</button>
-      <button class="ghost" id="cloudSetupBtn">Cloud Setup</button>
-      <button class="ghost" id="cloudLoadBtn">Cloud Load</button>
-      <button class="ghost" id="cloudSaveBtn">Cloud Save</button>
+      <button class="ghost" id="actionLockBtn" type="button">🔒 Unlock</button>
+      <button class="ghost" id="openFileBtn" data-protected="true" disabled>Open File</button>
+      <button class="ghost" id="saveFileBtn" data-protected="true" disabled>Save File</button>
+      <button class="ghost" id="exportExcelBtn" data-protected="true" disabled>Export Excel</button>
+      <button class="ghost" id="exportJpegBtn" data-protected="true" disabled>Export JPEG</button>
+      <button class="ghost" id="cloudSetupBtn" data-protected="true" disabled>Cloud Setup</button>
+      <button class="ghost" id="cloudLoadBtn" data-protected="true" disabled>Cloud Load</button>
+      <button class="ghost" id="cloudSaveBtn" data-protected="true" disabled>Cloud Save</button>
       <span id="cloudStatus" class="cloud-status"></span>
     </div>
   </header>
@@ -451,6 +452,50 @@
       }, true);
     }
   })();
+  </script>
+
+  <script defer>
+    (() => {
+      const LOCK_PASSWORD = 'perfecto';
+      let controlsUnlocked = false;
+      const lockBtn = document.getElementById('actionLockBtn');
+      const protectedButtons = Array.from(document.querySelectorAll('button[data-protected="true"]'));
+
+      function setProtectedButtonsEnabled(enabled){
+        protectedButtons.forEach(btn => { btn.disabled = !enabled; });
+      }
+
+      function updateLockButton(){
+        if (!lockBtn) return;
+        lockBtn.textContent = controlsUnlocked ? '🔓 Lock' : '🔒 Unlock';
+      }
+
+      function unlockProtectedButtons(){
+        const pwd = prompt('Enter password to enable actions:');
+        if (pwd === null) return;
+        if (pwd !== LOCK_PASSWORD){
+          alert('Incorrect password.');
+          return;
+        }
+        controlsUnlocked = true;
+        setProtectedButtonsEnabled(true);
+        updateLockButton();
+      }
+
+      function lockProtectedButtons(){
+        controlsUnlocked = false;
+        setProtectedButtonsEnabled(false);
+        updateLockButton();
+      }
+
+      // initial lock state on load
+      lockProtectedButtons();
+
+      lockBtn?.addEventListener('click', () => {
+        if (controlsUnlocked) lockProtectedButtons();
+        else unlockProtectedButtons();
+      });
+    })();
   </script>
 </body>
 </html>
