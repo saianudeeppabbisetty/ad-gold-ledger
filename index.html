@@ -288,6 +288,31 @@
       }
     }
 
+    function getLiveEntries(){
+      try{
+        if (typeof entries !== 'undefined' && Array.isArray(entries)) return entries;
+      }catch{}
+      try{
+        const parsed = JSON.parse(localStorage.getItem('goldLedgerEntries') || '[]');
+        return Array.isArray(parsed) ? parsed : [];
+      }catch{
+        return [];
+      }
+    }
+
+    function setLiveEntries(next){
+      const safe = Array.isArray(next) ? next : [];
+      localStorage.setItem('goldLedgerEntries', JSON.stringify(safe));
+      let assigned = false;
+      try{
+        if (typeof entries !== 'undefined'){
+          entries = safe;
+          assigned = true;
+        }
+      }catch{}
+      return assigned;
+    }
+
     async function cloudSave() {
       if (!cloudConfigured()) { setCloudStatus('Cloud not configured', true); return; }
       try {
@@ -295,7 +320,7 @@
         const noteEl = document.getElementById('scratchpadInput');
         const quickNotepad = noteEl ? (noteEl.value || '') : (localStorage.getItem(SCRATCHPAD_KEY) || '');
         const payload = {
-          entries: (typeof entries !== 'undefined' && Array.isArray(entries)) ? entries : [],
+          entries: getLiveEntries(),
           quickNotepad
         };
         const res = await fetch(
@@ -323,7 +348,7 @@
         const payload = rows?.[0]?.payload;
         if (!payload) { setCloudStatus('No cloud data'); return; }
 
-        if (Array.isArray(payload.entries) && typeof entries !== 'undefined') entries = payload.entries;
+        if (Array.isArray(payload.entries)) setLiveEntries(payload.entries);
 
         if (typeof payload.quickNotepad === 'string') {
           localStorage.setItem(SCRATCHPAD_KEY, payload.quickNotepad);
@@ -332,6 +357,8 @@
         }
 
         if (typeof render === 'function') render();
+        else location.reload();
+
         setCloudStatus('Cloud loaded');
       } catch (e) {
         console.error(e);
@@ -339,18 +366,11 @@
       }
     }
 
-    loadCloudConfig();
-    setCloudStatus(cloudConfigured() ? 'Cloud ready' : 'Cloud not configured', !cloudConfigured());
-
-    document.getElementById('cloudSetupBtn')?.addEventListener('click', setupCloudConfig);
-    document.getElementById('cloudSaveBtn')?.addEventListener('click', cloudSave);
-    document.getElementById('cloudLoadBtn')?.addEventListener('click', cloudLoad);
-
     function applyFallbackImportedData(parsed){
       if (Array.isArray(parsed)) {
-        entries = parsed;
+        setLiveEntries(parsed);
       } else if (parsed && typeof parsed === 'object' && Array.isArray(parsed.entries)) {
-        entries = parsed.entries;
+        setLiveEntries(parsed.entries);
         if (typeof parsed.quickNotepad === 'string') {
           localStorage.setItem(SCRATCHPAD_KEY, parsed.quickNotepad);
           const noteEl = document.getElementById('scratchpadInput');
@@ -367,8 +387,16 @@
       applyFallbackImportedData(parsed);
       if (typeof cancelEdit === 'function') cancelEdit();
       if (typeof render === 'function') render();
+      else location.reload();
       setCloudStatus('File loaded');
     }
+
+    loadCloudConfig();
+    setCloudStatus(cloudConfigured() ? 'Cloud ready' : 'Cloud not configured', !cloudConfigured());
+
+    document.getElementById('cloudSetupBtn')?.addEventListener('click', setupCloudConfig);
+    document.getElementById('cloudSaveBtn')?.addEventListener('click', cloudSave);
+    document.getElementById('cloudLoadBtn')?.addEventListener('click', cloudLoad);
 
     const openFileFallbackInput = document.getElementById('openFileFallbackInput');
     if (openFileFallbackInput) {
@@ -389,7 +417,7 @@
     const openBtn = document.getElementById('openFileBtn');
     if (openBtn) {
       openBtn.addEventListener('click', (e) => {
-        if (window.showOpenFilePicker) return; // let existing logic handle supported browsers
+        // Always use robust fallback picker to avoid browser/API mismatch issues
         e.preventDefault();
         e.stopImmediatePropagation();
         openFileFallbackInput?.click();
