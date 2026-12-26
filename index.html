@@ -179,6 +179,8 @@
     <div class="app-load-error" role="alert">JavaScript is disabled. Please enable it to use AD Gold Ledger.</div>
   </noscript>
 
+  <input id="openFileFallbackInput" type="file" accept=".json,application/json" hidden />
+
   <script>
     // filepath: /Users/spabbise/Desktop/Gold Ledger/gold-code.html
     window.handleLedgerAppLoadError = function () {
@@ -343,6 +345,56 @@
     document.getElementById('cloudSetupBtn')?.addEventListener('click', setupCloudConfig);
     document.getElementById('cloudSaveBtn')?.addEventListener('click', cloudSave);
     document.getElementById('cloudLoadBtn')?.addEventListener('click', cloudLoad);
+
+    function applyFallbackImportedData(parsed){
+      if (Array.isArray(parsed)) {
+        entries = parsed;
+      } else if (parsed && typeof parsed === 'object' && Array.isArray(parsed.entries)) {
+        entries = parsed.entries;
+        if (typeof parsed.quickNotepad === 'string') {
+          localStorage.setItem(SCRATCHPAD_KEY, parsed.quickNotepad);
+          const noteEl = document.getElementById('scratchpadInput');
+          if (noteEl) noteEl.value = parsed.quickNotepad;
+        }
+      } else {
+        throw new Error('Invalid file format');
+      }
+    }
+
+    async function openFromFileFallback(file){
+      const text = await file.text();
+      const parsed = JSON.parse(text);
+      applyFallbackImportedData(parsed);
+      if (typeof cancelEdit === 'function') cancelEdit();
+      if (typeof render === 'function') render();
+      setCloudStatus('File loaded');
+    }
+
+    const openFileFallbackInput = document.getElementById('openFileFallbackInput');
+    if (openFileFallbackInput) {
+      openFileFallbackInput.addEventListener('change', async (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        try {
+          await openFromFileFallback(file);
+        } catch (err) {
+          console.error(err);
+          alert('Could not open file.');
+        } finally {
+          openFileFallbackInput.value = '';
+        }
+      });
+    }
+
+    const openBtn = document.getElementById('openFileBtn');
+    if (openBtn) {
+      openBtn.addEventListener('click', (e) => {
+        if (window.showOpenFilePicker) return; // let existing logic handle supported browsers
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        openFileFallbackInput?.click();
+      }, true);
+    }
   </script>
 </body>
 </html>
