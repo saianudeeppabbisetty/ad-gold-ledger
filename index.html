@@ -193,9 +193,10 @@
   <script src="./ledger-app.js" onerror="handleLedgerAppLoadError()" defer></script>
 
   <script defer>
+    (() => {
     // filepath: /Users/spabbise/Desktop/Gold Ledger/index.html
     const CLOUD_CFG_KEY = 'goldLedgerCloudConfig';
-    const SCRATCHPAD_KEY = 'goldLedgerScratchpad';
+    const CLOUD_SCRATCHPAD_KEY = 'goldLedgerScratchpad';
     let LEDGER_CLOUD = {
       SUPABASE_URL: 'https://bhkujezdvnkufwyytedp.supabase.co/rest/v1/',
       SUPABASE_ANON_KEY: 'sb_publishable_scSbxwe3gZqNZuh0QP27bQ_T6Y8F0rL',
@@ -318,7 +319,7 @@
       try {
         setCloudStatus('Saving...');
         const noteEl = document.getElementById('scratchpadInput');
-        const quickNotepad = noteEl ? (noteEl.value || '') : (localStorage.getItem(SCRATCHPAD_KEY) || '');
+        const quickNotepad = noteEl ? (noteEl.value || '') : (localStorage.getItem(CLOUD_SCRATCHPAD_KEY) || '');
         const payload = {
           entries: getLiveEntries(),
           quickNotepad
@@ -351,7 +352,7 @@
         if (Array.isArray(payload.entries)) setLiveEntries(payload.entries);
 
         if (typeof payload.quickNotepad === 'string') {
-          localStorage.setItem(SCRATCHPAD_KEY, payload.quickNotepad);
+          localStorage.setItem(CLOUD_SCRATCHPAD_KEY, payload.quickNotepad);
           const noteEl = document.getElementById('scratchpadInput');
           if (noteEl) noteEl.value = payload.quickNotepad;
         }
@@ -372,7 +373,7 @@
       } else if (parsed && typeof parsed === 'object' && Array.isArray(parsed.entries)) {
         setLiveEntries(parsed.entries);
         if (typeof parsed.quickNotepad === 'string') {
-          localStorage.setItem(SCRATCHPAD_KEY, parsed.quickNotepad);
+          localStorage.setItem(CLOUD_SCRATCHPAD_KEY, parsed.quickNotepad);
           const noteEl = document.getElementById('scratchpadInput');
           if (noteEl) noteEl.value = parsed.quickNotepad;
         }
@@ -424,6 +425,7 @@
         openFileFallbackInput?.click();
       }, true);
     }
+  })();
   </script>
 </body>
 </html>
