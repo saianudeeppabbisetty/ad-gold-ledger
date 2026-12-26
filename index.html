@@ -274,6 +274,17 @@
       return headers;
     };
 
+    async function readErrorText(res){
+      const t = await res.text();
+      try{
+        const j = JSON.parse(t || '{}');
+        if(j?.code === '42501') return 'Permission denied (42501). Check Supabase RLS policy/grants for anon role.';
+        return j?.message || j?.hint || t || `HTTP ${res.status}`;
+      }catch{
+        return t || `HTTP ${res.status}`;
+      }
+    }
+
     async function cloudSave() {
       if (!cloudConfigured()) { setCloudStatus('Cloud not configured', true); return; }
       try {
@@ -286,14 +297,11 @@
           `${LEDGER_CLOUD.SUPABASE_URL}/rest/v1/ledger_state?on_conflict=id`,
           { method: 'POST', headers: cloudHeaders(), body: JSON.stringify([{ id: LEDGER_CLOUD.ROW_ID, payload }]) }
         );
-        if (!res.ok) {
-          const errText = await res.text();
-          throw new Error(errText || `HTTP ${res.status}`);
-        }
+        if (!res.ok) throw new Error(await readErrorText(res));
         setCloudStatus('Cloud saved');
       } catch (e) {
         console.error(e);
-        setCloudStatus(`Cloud save failed (${String(e.message || '').slice(0,40)})`, true);
+        setCloudStatus(`Cloud save failed (${String(e.message || '').slice(0,70)})`, true);
       }
     }
 
@@ -305,10 +313,7 @@
           `${LEDGER_CLOUD.SUPABASE_URL}/rest/v1/ledger_state?id=eq.${encodeURIComponent(LEDGER_CLOUD.ROW_ID)}&select=payload`,
           { headers: cloudHeaders() }
         );
-        if (!res.ok) {
-          const errText = await res.text();
-          throw new Error(errText || `HTTP ${res.status}`);
-        }
+        if (!res.ok) throw new Error(await readErrorText(res));
         const rows = await res.json();
         const payload = rows?.[0]?.payload;
         if (!payload) { setCloudStatus('No cloud data'); return; }
@@ -321,7 +326,7 @@
         setCloudStatus('Cloud loaded');
       } catch (e) {
         console.error(e);
-        setCloudStatus(`Cloud load failed (${String(e.message || '').slice(0,40)})`, true);
+        setCloudStatus(`Cloud load failed (${String(e.message || '').slice(0,70)})`, true);
       }
     }
 
