@@ -117,6 +117,19 @@
   .chart-range-tools .chart-period-control select{
     font-size:12px;
   }
+
+  .header-actions button[disabled]{
+    opacity:.45;
+    cursor:not-allowed;
+    filter:saturate(.25);
+    background:#3a4655;
+    color:#9eabb9;
+    box-shadow:none;
+  }
+
+  .header-actions button[disabled]:hover{
+    transform:none;
+  }
   </style>
 </head>
 <body>
@@ -126,7 +139,7 @@
       <p>My personal gold buying, selling & monthly P&L tracker.</p>
     </div>
     <div class="header-actions">
-      <button class="ghost" id="actionLockBtn" type="button">🔒 Unlock</button>
+      <button class="ghost" id="actionLockBtn" type="button" title="Unlock actions" aria-label="Unlock actions">🔒</button>
       <button class="ghost" id="openFileBtn" data-protected="true" disabled>Open File</button>
       <button class="ghost" id="saveFileBtn" data-protected="true" disabled>Save File</button>
       <button class="ghost" id="exportExcelBtn" data-protected="true" disabled>Export Excel</button>
@@ -467,7 +480,15 @@
 
       function updateLockButton(){
         if (!lockBtn) return;
-        lockBtn.textContent = controlsUnlocked ? '🔓 Lock' : '🔒 Unlock';
+        if (controlsUnlocked){
+          lockBtn.textContent = '🔓';
+          lockBtn.title = 'Lock actions';
+          lockBtn.setAttribute('aria-label', 'Lock actions');
+        }else{
+          lockBtn.textContent = '🔒';
+          lockBtn.title = 'Unlock actions';
+          lockBtn.setAttribute('aria-label', 'Unlock actions');
+        }
       }
 
       function unlockProtectedButtons(){
