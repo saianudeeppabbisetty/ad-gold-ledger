@@ -257,12 +257,22 @@
       );
     }
 
-    const cloudHeaders = () => ({
-      apikey: LEDGER_CLOUD.SUPABASE_ANON_KEY,
-      Authorization: `Bearer ${LEDGER_CLOUD.SUPABASE_ANON_KEY}`,
-      'Content-Type': 'application/json',
-      Prefer: 'return=representation,resolution=merge-duplicates'
-    });
+    function isJwtLikeKey(key){
+      const k = String(key || '').trim();
+      return k.split('.').length === 3; // JWT-like anon/service keys
+    }
+
+    const cloudHeaders = () => {
+      const key = String(LEDGER_CLOUD.SUPABASE_ANON_KEY || '').trim();
+      const headers = {
+        apikey: key,
+        'Content-Type': 'application/json',
+        Prefer: 'return=representation,resolution=merge-duplicates'
+      };
+      // publishable keys (sb_publishable_...) should not be used as Bearer JWT
+      if (isJwtLikeKey(key)) headers.Authorization = `Bearer ${key}`;
+      return headers;
+    };
 
     async function cloudSave() {
       if (!cloudConfigured()) { setCloudStatus('Cloud not configured', true); return; }
@@ -276,11 +286,14 @@
           `${LEDGER_CLOUD.SUPABASE_URL}/rest/v1/ledger_state?on_conflict=id`,
           { method: 'POST', headers: cloudHeaders(), body: JSON.stringify([{ id: LEDGER_CLOUD.ROW_ID, payload }]) }
         );
-        if (!res.ok) throw new Error(await res.text());
+        if (!res.ok) {
+          const errText = await res.text();
+          throw new Error(errText || `HTTP ${res.status}`);
+        }
         setCloudStatus('Cloud saved');
       } catch (e) {
         console.error(e);
-        setCloudStatus('Cloud save failed', true);
+        setCloudStatus(`Cloud save failed (${String(e.message || '').slice(0,40)})`, true);
       }
     }
 
@@ -292,14 +305,15 @@
           `${LEDGER_CLOUD.SUPABASE_URL}/rest/v1/ledger_state?id=eq.${encodeURIComponent(LEDGER_CLOUD.ROW_ID)}&select=payload`,
           { headers: cloudHeaders() }
         );
-        if (!res.ok) throw new Error(await res.text());
+        if (!res.ok) {
+          const errText = await res.text();
+          throw new Error(errText || `HTTP ${res.status}`);
+        }
         const rows = await res.json();
         const payload = rows?.[0]?.payload;
         if (!payload) { setCloudStatus('No cloud data'); return; }
 
-        if (Array.isArray(payload.entries) && typeof entries !== 'undefined') {
-          entries = payload.entries;
-        }
+        if (Array.isArray(payload.entries) && typeof entries !== 'undefined') entries = payload.entries;
         const noteEl = document.getElementById('scratchpadInput');
         if (noteEl && typeof payload.quickNotepad === 'string') noteEl.value = payload.quickNotepad;
 
@@ -307,7 +321,7 @@
         setCloudStatus('Cloud loaded');
       } catch (e) {
         console.error(e);
-        setCloudStatus('Cloud load failed', true);
+        setCloudStatus(`Cloud load failed (${String(e.message || '').slice(0,40)})`, true);
       }
     }
 
