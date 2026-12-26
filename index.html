@@ -115,6 +115,10 @@
       <button class="ghost" id="saveFileBtn">Save File</button>
       <button class="ghost" id="exportExcelBtn">Export Excel</button>
       <button class="ghost" id="exportJpegBtn">Export JPEG</button>
+      <button class="ghost" id="cloudSetupBtn">Cloud Setup</button>
+      <button class="ghost" id="cloudLoadBtn">Cloud Load</button>
+      <button class="ghost" id="cloudSaveBtn">Cloud Save</button>
+      <span id="cloudStatus" class="cloud-status"></span>
     </div>
   </header>
   <main>
@@ -185,5 +189,134 @@
   </script>
   <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js" defer></script>
   <script src="./ledger-app.js" onerror="handleLedgerAppLoadError()" defer></script>
+
+  <script defer>
+    // filepath: /Users/spabbise/Desktop/Gold Ledger/index.html
+    const CLOUD_CFG_KEY = 'goldLedgerCloudConfig';
+    let LEDGER_CLOUD = {
+      SUPABASE_URL: 'https://bhkujezdvnkufwyytedp.supabase.co/rest/v1/',
+      SUPABASE_ANON_KEY: 'sb_publishable_scSbxwe3gZqNZuh0QP27bQ_T6Y8F0rL',
+      ROW_ID: 'ad-gold-ledger-main'
+    };
+
+    const cloudStatusEl = document.getElementById('cloudStatus');
+    function setCloudStatus(msg, isError=false){
+      if (!cloudStatusEl) return;
+      cloudStatusEl.textContent = msg;
+      cloudStatusEl.style.color = isError ? '#ffd0d0' : '#bfc9d3';
+    }
+
+    function normalizeSupabaseUrl(url){
+      return String(url || '')
+        .trim()
+        .replace(/\/rest\/v1\/?$/i, '')
+        .replace(/\/+$/,'');
+    }
+
+    function loadCloudConfig(){
+      try{
+        const saved = JSON.parse(localStorage.getItem(CLOUD_CFG_KEY) || '{}');
+        if(saved?.SUPABASE_URL) LEDGER_CLOUD.SUPABASE_URL = saved.SUPABASE_URL;
+        if(saved?.SUPABASE_ANON_KEY) LEDGER_CLOUD.SUPABASE_ANON_KEY = saved.SUPABASE_ANON_KEY;
+        if(saved?.ROW_ID) LEDGER_CLOUD.ROW_ID = saved.ROW_ID;
+        LEDGER_CLOUD.SUPABASE_URL = normalizeSupabaseUrl(LEDGER_CLOUD.SUPABASE_URL);
+      }catch{}
+    }
+
+    function saveCloudConfig(){
+      LEDGER_CLOUD.SUPABASE_URL = normalizeSupabaseUrl(LEDGER_CLOUD.SUPABASE_URL);
+      localStorage.setItem(CLOUD_CFG_KEY, JSON.stringify({
+        SUPABASE_URL: LEDGER_CLOUD.SUPABASE_URL,
+        SUPABASE_ANON_KEY: LEDGER_CLOUD.SUPABASE_ANON_KEY,
+        ROW_ID: LEDGER_CLOUD.ROW_ID
+      }));
+    }
+
+    function setupCloudConfig(){
+      const url = prompt('Enter Supabase Project URL:', LEDGER_CLOUD.SUPABASE_URL);
+      if(!url) return;
+      const key = prompt('Enter Supabase Anon Public Key:', LEDGER_CLOUD.SUPABASE_ANON_KEY);
+      if(!key) return;
+      const row = prompt('Cloud Row ID (shared record id):', LEDGER_CLOUD.ROW_ID) || LEDGER_CLOUD.ROW_ID;
+
+      LEDGER_CLOUD.SUPABASE_URL = normalizeSupabaseUrl(url);
+      LEDGER_CLOUD.SUPABASE_ANON_KEY = key.trim();
+      LEDGER_CLOUD.ROW_ID = row.trim();
+      saveCloudConfig();
+
+      setCloudStatus(cloudConfigured() ? 'Cloud configured' : 'Cloud not configured', !cloudConfigured());
+    }
+
+    function cloudConfigured(){
+      const base = normalizeSupabaseUrl(LEDGER_CLOUD.SUPABASE_URL);
+      return (
+        base.startsWith('https://') &&
+        !!LEDGER_CLOUD.SUPABASE_ANON_KEY &&
+        !base.includes('YOUR_PROJECT_ID') &&
+        LEDGER_CLOUD.SUPABASE_ANON_KEY !== 'YOUR_SUPABASE_ANON_KEY'
+      );
+    }
+
+    const cloudHeaders = () => ({
+      apikey: LEDGER_CLOUD.SUPABASE_ANON_KEY,
+      Authorization: `Bearer ${LEDGER_CLOUD.SUPABASE_ANON_KEY}`,
+      'Content-Type': 'application/json',
+      Prefer: 'return=representation,resolution=merge-duplicates'
+    });
+
+    async function cloudSave() {
+      if (!cloudConfigured()) { setCloudStatus('Cloud not configured', true); return; }
+      try {
+        setCloudStatus('Saving...');
+        const payload = {
+          entries: (typeof entries !== 'undefined' && Array.isArray(entries)) ? entries : [],
+          quickNotepad: document.getElementById('scratchpadInput')?.value || ''
+        };
+        const res = await fetch(
+          `${LEDGER_CLOUD.SUPABASE_URL}/rest/v1/ledger_state?on_conflict=id`,
+          { method: 'POST', headers: cloudHeaders(), body: JSON.stringify([{ id: LEDGER_CLOUD.ROW_ID, payload }]) }
+        );
+        if (!res.ok) throw new Error(await res.text());
+        setCloudStatus('Cloud saved');
+      } catch (e) {
+        console.error(e);
+        setCloudStatus('Cloud save failed', true);
+      }
+    }
+
+    async function cloudLoad() {
+      if (!cloudConfigured()) { setCloudStatus('Cloud not configured', true); return; }
+      try {
+        setCloudStatus('Loading...');
+        const res = await fetch(
+          `${LEDGER_CLOUD.SUPABASE_URL}/rest/v1/ledger_state?id=eq.${encodeURIComponent(LEDGER_CLOUD.ROW_ID)}&select=payload`,
+          { headers: cloudHeaders() }
+        );
+        if (!res.ok) throw new Error(await res.text());
+        const rows = await res.json();
+        const payload = rows?.[0]?.payload;
+        if (!payload) { setCloudStatus('No cloud data'); return; }
+
+        if (Array.isArray(payload.entries) && typeof entries !== 'undefined') {
+          entries = payload.entries;
+        }
+        const noteEl = document.getElementById('scratchpadInput');
+        if (noteEl && typeof payload.quickNotepad === 'string') noteEl.value = payload.quickNotepad;
+
+        if (typeof render === 'function') render();
+        setCloudStatus('Cloud loaded');
+      } catch (e) {
+        console.error(e);
+        setCloudStatus('Cloud load failed', true);
+      }
+    }
+
+    loadCloudConfig();
+    setCloudStatus(cloudConfigured() ? 'Cloud ready' : 'Cloud not configured', !cloudConfigured());
+
+    document.getElementById('cloudSetupBtn')?.addEventListener('click', setupCloudConfig);
+    document.getElementById('cloudSaveBtn')?.addEventListener('click', cloudSave);
+    document.getElementById('cloudLoadBtn')?.addEventListener('click', cloudLoad);
+  </script>
 </body>
 </html>
