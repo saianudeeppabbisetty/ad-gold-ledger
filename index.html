@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>AD Gold Ledger</title>
+  <style>
+    :root { --ink:#18222f; --muted:#697586; --paper:#f8f7f3; --card:#fff; --gold:#bd8c25; --gold-pale:#f7edd4; --green:#137a55; --red:#c53d3d; --line:#e9e5dd; }
+    * { box-sizing:border-box } body { margin:0; font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif; color:var(--ink); background:var(--paper); }
+    header { background:#17212c; color:white; padding:34px 32px; display:flex; align-items:end; justify-content:space-between; gap:20px; }
+    header h1 { margin:0; font-family:Georgia,serif; font-size:32px; font-weight:500; letter-spacing:.2px } header p { color:#bfc9d3; margin:7px 0 0; font-size:14px }
+    .gold-dot { width:13px; height:13px; background:#e4b84f; border-radius:50%; display:inline-block; margin-right:9px } button { font:inherit; cursor:pointer; border:0; border-radius:8px; padding:10px 14px; font-weight:650; }
+  .ghost { background:#2a3745; color:white } .primary { background:var(--gold); color:white } .secondary { background:#edf0f3;color:#405064 } .danger { background:#fff0f0; color:var(--red); padding:6px 9px; font-size:12px }.edit { background:#edf4ff; color:#2863a6; padding:6px 9px; font-size:12px; margin-right:5px }.copy { background:#f7edd4; color:#715515; padding:6px 9px; font-size:12px; margin-right:5px }
+  .actions{display:inline-flex;gap:6px;justify-content:flex-end}.icon-btn{width:30px;height:30px;padding:0;display:inline-flex;align-items:center;justify-content:center;border-radius:8px;font-size:14px;line-height:1}.icon-btn.copy{margin-right:0}.icon-btn.edit{margin-right:0}.icon-btn:focus-visible{outline:2px solid #8ea9c4;outline-offset:2px}
+    .icon-btn.highlight{background:#f2f4f7;color:#5f6b7a}
+    .icon-btn.highlight.is-yellow{background:#f8e9a1;color:#6b5600}
+    .icon-btn.highlight.is-green{background:#c9f0df;color:#146246}
+    .icon-btn.highlight.is-blue{background:#dcecff;color:#1f5388}
+    .icon-btn.highlight.is-pink{background:#f7d9ec;color:#86426b}
+    .icon-btn.exclude{background:#f3f4f6;color:#5f6b7a}
+    .badge.excluded{background:#f1f3f6;color:#5f6b7a;margin-left:6px}
+  .list-tools{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:0 0 10px}
+    .list-tools label{display:inline-flex;gap:6px;align-items:center;font-size:12px;color:var(--muted);font-weight:600}
+  .column-chooser{position:relative}
+  .column-chooser .secondary{padding:6px 10px;font-size:12px}
+  .highlight-filter{display:inline-flex;align-items:center;gap:6px}
+  .highlight-filter select{padding:6px 10px;font-size:12px;line-height:1.2}
+  .column-menu{position:absolute;right:0;top:calc(100% + 6px);z-index:5;min-width:190px;background:#fff;border:1px solid var(--line);border-radius:10px;box-shadow:0 10px 24px #17212c1a;padding:8px}
+  .column-menu label{display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:6px;font-size:12px;color:#425263;font-weight:600;cursor:pointer}
+  .column-menu label:hover{background:#f5f7fa}
+    tr.row-excluded{opacity:.72}
+  tr.row-highlight-yellow td{background:#fff8dc}
+  tr.row-highlight-green td{background:#eefcf5}
+  tr.row-highlight-blue td{background:#f1f7ff}
+  tr.row-highlight-pink td{background:#fff2fa}
+    .all-pagination{display:flex;justify-content:flex-end;align-items:center;gap:10px;margin-top:12px}
+    .all-pagination .secondary{padding:6px 10px;font-size:12px}
+    .all-pagination button:disabled{opacity:.45;cursor:not-allowed}
+    main { width:100%; max-width:none; margin:0; padding:28px 32px 60px } .stats { display:grid; grid-template-columns:repeat(4,1fr); gap:16px; margin-bottom:28px }
+    .stat,.panel { background:var(--card); border:1px solid var(--line); border-radius:13px; box-shadow:0 2px 10px #202b3810; } .stat { padding:19px 20px; } .stat .label { color:var(--muted); font-size:12px; font-weight:700; letter-spacing:.05em; text-transform:uppercase } .stat .number { font-size:26px; margin:8px 0 0; font-weight:720; letter-spacing:-.04em }.positive{color:var(--green)}.negative{color:var(--red)}
+  .grid { display:grid; grid-template-columns:minmax(310px,390px) minmax(0,1fr); gap:22px; align-items:start; min-width:0 }.left-stack{display:grid;gap:22px;align-items:start}.panel { padding:22px; min-width:0 }.panel h2 { font-family:Georgia,serif; font-size:21px; font-weight:500; margin:0 0 18px }.panel h3 { font-size:15px; margin:24px 0 12px }.reports-stack{display:grid;gap:22px}.panel-heading{display:flex;align-items:center;gap:10px}.panel-heading h2{margin:0}.collapse-content{padding-top:18px}.collapse-btn{padding:2px 8px;background:#f2f0eb;color:#596575;font-size:20px;line-height:1;white-space:nowrap}.collapsible.is-collapsed{min-height:0}.collapsible.is-collapsed .collapse-content{display:none}
+    .tabs { display:flex; background:#f2f0eb; padding:4px; border-radius:9px; margin-bottom:18px }.tab { flex:1; background:transparent; color:var(--muted); padding:8px }.tab.active { background:white; color:var(--ink); box-shadow:0 1px 4px #0001 }
+    form { display:grid; gap:13px } label { display:grid; gap:6px; color:#485566; font-size:13px; font-weight:600 } input,select { border:1px solid #d9dfe6; border-radius:8px; padding:10px; font:inherit; color:var(--ink); background:white } .row { display:grid; grid-template-columns:1fr 1fr; gap:12px }.hint { background:var(--gold-pale); color:#715515; padding:11px 12px; border-radius:8px; font-size:12px; line-height:1.45 }
+    .report-head {
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      width:100%;
+      margin:0;
+    }
+    .report-head h2 {
+      margin:0;
+      line-height:1.1;
+      white-space:nowrap;
+    }
+    .report-controls {
+      display:grid;
+      grid-template-columns:1fr auto;
+      align-items:center;
+      width:100%;
+    }
+    .month-pnl-inline{font-size:20px;font-weight:800;line-height:1;justify-self:center;text-align:center}
+    .pnl { background:#f5fbf8; border:1px solid #cce8dc; border-radius:10px; padding:15px 16px; display:flex; justify-content:space-between; align-items:center; margin-bottom:18px }.pnl span { color:var(--muted); font-size:13px }.pnl strong { font-size:22px }
+    table { border-collapse:collapse; width:100%; font-size:13px } th { text-align:left; color:var(--muted); font-size:11px; letter-spacing:.04em; text-transform:uppercase; padding:0 10px 9px } td { padding:12px 10px; border-top:1px solid var(--line) }.right{text-align:right}.badge { border-radius:999px; padding:4px 8px; font-size:11px; font-weight:700 }.buy{background:#edf4ff;color:#2863a6}.sell{background:#fff0f0;color:#b63c3c}.empty { color:var(--muted); text-align:center; padding:34px 10px }
+  .small { font-size:12px; color:var(--muted) }.footer-actions { display:flex; justify-content:space-between; align-items:center; margin-top:18px }.content-layout{min-width:0}.charts-wrap{margin-top:28px}.chart-range-tools{display:flex;flex-wrap:wrap;gap:10px;justify-content:flex-end;align-items:end;margin:0 0 10px}.chart-range-tools label{display:grid;gap:5px;font-size:12px;color:var(--muted);font-weight:600}.chart-range-tools select,.chart-range-tools input{min-width:140px;padding:8px 10px}#chartPeriod{min-width:0;width:auto;padding-right:10px}.chart-custom-range{display:flex;gap:10px;align-items:end}.chart-custom-range.is-hidden{display:none}.charts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px}.chart{min-height:270px;padding:24px}.chart h2{margin-bottom:4px}.chart-subtitle{font-size:12px;color:var(--muted);margin:0 0 13px}.chart-kpis{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:start}.chart-kpi{font-size:12px;color:#516072;font-weight:700;margin:0 0 12px}.chart-kpi strong{color:var(--ink)}#inventoryAvgKpi strong{color:var(--gold)}.chart-kpi.positive strong{color:var(--green)}.chart-kpi.negative strong{color:var(--red)}.chart svg{display:block;width:100%;height:205px;overflow:visible}.chart-axis,.chart-grid{stroke:#dcd7cd;stroke-width:1}.chart-grid{stroke-dasharray:2 3}.chart-line{fill:none;stroke:var(--gold);stroke-width:3;stroke-linecap:round;stroke-linejoin:round}.chart-dot{fill:white;stroke:#bd8c25;stroke-width:3}.chart-bar{fill:#bd8c25}.chart-bar.loss{fill:#c53d3d}.chart-label{fill:#697586;font-size:10px;font-family:Inter,ui-sans-serif,sans-serif}.chart-value{fill:#18222f;font-size:11px;font-family:Inter,ui-sans-serif,sans-serif;font-weight:700}.chart-empty{color:var(--muted);font-size:13px;text-align:center;padding-top:55px}.purchase-details{display:grid;gap:13px}.purchase-details.hidden{display:none}
+    /* Add transaction alignment fixes */
+    .panel .collapse-content{padding-top:16px}
+    #entryForm{display:grid;gap:12px;align-items:start}
+    #entryForm label{display:grid;gap:6px;margin:0}
+    #entryForm .row{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:start}
+    #entryForm input,#entryForm select{width:100%}
+    #entryForm .tabs{margin-bottom:14px}
+    #entryForm .purchase-details{display:grid;gap:12px}
+    #entryForm .row button{width:100%}
+  .scratchpad{display:grid;gap:8px}
+  .scratchpad-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+  .scratchpad-head h3{margin:0;font-size:14px}
+  .scratchpad textarea{width:100%;min-height:110px;resize:vertical;border:1px solid #d9dfe6;border-radius:8px;padding:10px;font:inherit;color:var(--ink);background:white}
+  .scratchpad-actions{display:flex;gap:8px;justify-content:flex-end}
+  .scratchpad-status{font-size:12px;color:var(--muted);min-height:16px}
+
+    /* keep Monthly P&L heading in one line */
+    .report-head h2{white-space:nowrap}
+
+    .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+
+    .app-load-error{
+      max-width:980px;
+      margin:14px auto 0;
+      background:#fff0f0;
+      color:#8f2f2f;
+      border:1px solid #f1c8c8;
+      border-radius:10px;
+      padding:10px 12px;
+      font-size:13px;
+    }
+    .app-load-error code{
+      background:#ffe3e3;
+      border:1px solid #f3c1c1;
+      border-radius:4px;
+      padding:1px 5px;
+    }
+
+  @media(max-width:760px){.charts{grid-template-columns:1fr}.chart-range-tools{justify-content:stretch}.chart-range-tools label{width:100%}.chart-range-tools select,.chart-range-tools input{width:100%}.chart-custom-range{width:100%;display:grid;grid-template-columns:1fr 1fr}.chart-kpis{grid-template-columns:1fr}}@media(max-width:620px){ header{padding:24px}.stats{grid-template-columns:1fr 1fr}.grid{grid-template-columns:1fr}.panel{padding:18px} } @media(max-width:480px){.stats{grid-template-columns:1fr}.row{grid-template-columns:1fr}header{align-items:start;flex-direction:column}main{padding:18px 14px}.table-wrap{overflow:auto}.chart-custom-range{grid-template-columns:1fr} }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1><span class="gold-dot"></span>AD Gold Ledger</h1>
+      <p>My personal gold buying, selling & monthly P&L tracker.</p>
+    </div>
+    <div class="header-actions">
+      <button class="ghost" id="openFileBtn">Open File</button>
+      <button class="ghost" id="saveFileBtn">Save File</button>
+      <button class="ghost" id="exportExcelBtn">Export Excel</button>
+      <button class="ghost" id="exportJpegBtn">Export JPEG</button>
+    </div>
+  </header>
+  <main>
+    <section class="stats">
+      <div class="stat"><div class="label">Gold in hand</div><div class="number" id="goldHeld" aria-live="polite">0g</div></div>
+      <div class="stat"><div class="label">Average cost / gram</div><div class="number" id="avgCost">₹0.00</div></div>
+      <div class="stat"><div class="label">Total invested</div><div class="number" id="invested">₹0.00</div></div>
+      <div class="stat"><div class="label">Total P&L</div><div class="number" id="realized">₹0.00</div></div>
+    </section>
+    <section class="content-layout"><section class="grid">
+      <div class="left-stack"><aside class="panel collapsible"><div class="panel-heading"><button class="collapse-btn" type="button">−</button><h2>Add a transaction</h2></div><div class="collapse-content"><div class="tabs"><button class="tab active" data-type="buy">Buy gold</button><button class="tab" data-type="sell">Sell gold</button></div>
+  <form id="entryForm"><label>Date<input id="date" type="date" required></label><div class="row"><label>Weight (grams)<input id="grams" type="number" min="0.001" step="0.001" placeholder="e.g. 10" required></label><label>Total amount (₹)<input id="rate" type="number" min="0" step="0.01" placeholder="e.g. 15000" required></label></div><label>Cost / gram (₹)<input id="costPerGramPreview" type="text" value="—" readonly aria-live="polite"></label><div class="purchase-details" id="purchaseDetails"><div class="row"><label>Application used<input id="application" type="text" placeholder="e.g. Ajio, Myntra"></label><label>Order ID<input id="orderId" type="text" placeholder="e.g. ORD-1001"></label></div><div class="row"><label>Account holder<input id="account" type="text" placeholder="AD, sSs"></label><label>Card details<input id="card" type="text" placeholder="e.g. HDFC •••• 1234"></label></div></div><label>Notes (optional)<input id="notes" type="text" placeholder="Jeweller, purity, etc."></label><div class="row"><button class="primary" type="submit" id="saveBtn">Record purchase</button><button class="secondary" type="button" id="cancelEdit" hidden>Cancel edit</button></div></form>
+      </div></aside>
+      <aside class="panel collapsible"><div class="panel-heading"><button class="collapse-btn" type="button">−</button><h2>Quick notepad</h2></div><div class="collapse-content"><div class="scratchpad" id="scratchpadWrap">
+    <textarea id="scratchpadInput" placeholder="Write reminders, targets, follow-ups..."></textarea>
+    <div class="scratchpad-actions">
+      <button class="secondary" type="button" id="scratchpadClearBtn">Clear</button>
+      <button class="primary" type="button" id="scratchpadSaveBtn">Save note</button>
+    </div>
+    <div class="scratchpad-status" id="scratchpadStatus"></div>
+  </div></div></aside></div>
+  <div class="reports-stack"><div class="panel collapsible is-collapsed"><div class="panel-heading"><button class="collapse-btn" type="button">+</button><div class="report-head"><h2>Monthly P&L</h2><div class="report-controls"><span id="monthPnlInline" class="month-pnl-inline">₹0.00</span><input class="month-picker" id="month" type="month"></div></div></div><div class="collapse-content"><table><caption class="sr-only">Monthly profit and loss transactions</caption><thead><tr><th>Date</th><th>Type</th><th>Weight</th><th class="right">Cost / gram</th><th class="right">Amount</th><th class="right">Profit / loss</th><th></th></tr></thead><tbody id="monthlyRows"></tbody></table></div></div><div class="panel collapsible"><div class="panel-heading"><button class="collapse-btn" type="button">−</button><h2>All transactions</h2></div><div class="collapse-content">
+            <div class="list-tools">
+              <label><input id="showExcluded" type="checkbox"> Show hidden</label>
+              <label class="highlight-filter">Highlight
+                <select id="highlightFilter">
+                  <option value="all" selected>All</option>
+                  <option value="yellow">Yellow</option>
+                  <option value="green">Green</option>
+                  <option value="blue">Blue</option>
+                  <option value="pink">Pink</option>
+                  <option value="none">No highlight</option>
+                </select>
+              </label>
+              <div class="column-chooser"><button class="secondary" type="button" id="columnChooserBtn">Columns ▾</button><div class="column-menu" id="columnChooserMenu" hidden></div></div>
+            </div>
+  <div class="table-wrap">
+        <table>
+          <caption class="sr-only">All gold transactions</caption>
+          <thead><tr id="allHeaderRow"><th>Date</th><th>Type</th><th>Weight</th><th>Cost / gram</th><th>Application</th><th>Order ID</th><th>Account</th><th>Card</th><th class="right">Amount</th><th></th></tr></thead>
+          <tbody id="allRows" aria-live="polite"></tbody>
+        </table>
+      </div>
+            <div class="all-pagination" id="allPagination">
+              <button class="secondary" type="button" id="allPrevPage">Previous</button>
+              <span id="allPageInfo" class="small">Page 1 of 1</span>
+              <button class="secondary" type="button" id="allNextPage">Next</button>
+            </div>
+          </div></div><div class="panel collapsible is-collapsed"><div class="panel-heading"><button class="collapse-btn" type="button">+</button><h2>Current inventory</h2></div><div class="collapse-content"><div class="table-wrap"><table><caption class="sr-only">Current gold inventory lots</caption><thead><tr><th>Purchased</th><th>Original</th><th>Remaining</th><th class="right">Cost / gram</th><th class="right">Inventory value</th></tr></thead><tbody id="inventoryRows"></tbody></table></div></div></div>
+  </section></section><section class="charts-wrap"><div class="chart-range-tools"><label>Chart period<select id="chartPeriod"><option value="3">Last 3 months</option><option value="6">Last 6 months</option><option value="9">Last 9 months</option><option value="12" selected>Last 12 months</option><option value="custom">Custom range</option></select></label><div class="chart-custom-range is-hidden" id="chartCustomRange"><label>From month<input id="chartFrom" type="month"></label><label>To month<input id="chartTo" type="month"></label></div></div><section class="charts"><div class="panel chart collapsible"><div class="panel-heading"><h2>Monthly gold buying trend</h2></div><div class="collapse-content"><p class="chart-kpi" id="inventoryAvgKpi">Average gold purchased per month: <strong>0g</strong></p><div id="inventoryChart"></div></div></div><div class="panel chart collapsible"><div class="panel-heading"><h2>Monthly P&amp;L</h2></div><div class="collapse-content"><div class="chart-kpis"><p class="chart-kpi" id="pnlAvgKpi">Average profit per month: <strong>₹0.00</strong></p><p class="chart-kpi" id="profitPerGramKpi">Average profit per gram: <strong>₹0.00/g</strong></p></div><div id="pnlChart"></div></div></div></section></section>
+  </main>
+
+  <div id="appLoadError" class="app-load-error" hidden role="alert" aria-live="assertive">
+    App script failed to load. Please ensure <code>ledger-app.js</code> exists in this folder and refresh.
+  </div>
+
+  <noscript>
+    <div class="app-load-error" role="alert">JavaScript is disabled. Please enable it to use AD Gold Ledger.</div>
+  </noscript>
+
+  <script>
+    // filepath: /Users/spabbise/Desktop/Gold Ledger/gold-code.html
+    window.handleLedgerAppLoadError = function () {
+      const el = document.getElementById('appLoadError');
+      if (el) el.hidden = false;
+      console.error('Failed to load ./ledger-app.js');
+    };
+  </script>
+  <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js" defer></script>
+  <script src="./ledger-app.js" onerror="handleLedgerAppLoadError()" defer></script>
+</body>
+</html>
