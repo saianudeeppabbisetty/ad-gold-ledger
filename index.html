@@ -109,6 +109,14 @@
     min-width:120px;
     text-align:right;
   }
+  .chart-range-tools .chart-period-control{
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+  }
+  .chart-range-tools .chart-period-control select{
+    font-size:12px;
+  }
   </style>
 </head>
 <body>
@@ -175,7 +183,17 @@
               <button class="secondary" type="button" id="allNextPage">Next</button>
             </div>
           </div></div><div class="panel collapsible is-collapsed"><div class="panel-heading"><button class="collapse-btn" type="button">+</button><h2>Current inventory</h2></div><div class="collapse-content"><div class="table-wrap"><table><caption class="sr-only">Current gold inventory lots</caption><thead><tr><th>Purchased</th><th>Original</th><th>Remaining</th><th class="right">Cost / gram</th><th class="right">Inventory value</th></tr></thead><tbody id="inventoryRows"></tbody></table></div></div></div>
-  </section></section><section class="charts-wrap"><div class="chart-range-tools"><label>Chart period<select id="chartPeriod"><option value="3">Last 3 months</option><option value="6">Last 6 months</option><option value="9">Last 9 months</option><option value="12" selected>Last 12 months</option><option value="custom">Custom range</option></select></label><div class="chart-custom-range is-hidden" id="chartCustomRange"><label>From month<input id="chartFrom" type="month"></label><label>To month<input id="chartTo" type="month"></label></div></div><section class="charts"><div class="panel chart collapsible"><div class="panel-heading"><h2>Monthly gold buying trend</h2></div><div class="collapse-content"><p class="chart-kpi" id="inventoryAvgKpi">Average gold purchased per month: <strong>0g</strong></p><div id="inventoryChart"></div></div></div><div class="panel chart collapsible"><div class="panel-heading"><h2>Monthly P&amp;L</h2></div><div class="collapse-content"><div class="chart-kpis"><p class="chart-kpi" id="pnlAvgKpi">Average profit per month: <strong>₹0.00</strong></p><p class="chart-kpi" id="profitPerGramKpi">Average profit per gram: <strong>₹0.00/g</strong></p></div><div id="pnlChart"></div></div></div></section></section>
+  </section></section><section class="charts-wrap"><div class="chart-range-tools">
+    <label class="chart-period-control">Chart period
+      <select id="chartPeriod">
+        <option value="3">Last 3 months</option>
+        <option value="6">Last 6 months</option>
+        <option value="9">Last 9 months</option>
+        <option value="12" selected>Last 12 months</option>
+        <option value="custom">Custom range</option>
+      </select>
+    </label>
+    <div class="chart-custom-range is-hidden" id="chartCustomRange"><label>From month<input id="chartFrom" type="month"></label><label>To month<input id="chartTo" type="month"></label></div></div><section class="charts"><div class="panel chart collapsible"><div class="panel-heading"><h2>Monthly gold buying trend</h2></div><div class="collapse-content"><p class="chart-kpi" id="inventoryAvgKpi">Average gold purchased per month: <strong>0g</strong></p><div id="inventoryChart"></div></div></div><div class="panel chart collapsible"><div class="panel-heading"><h2>Monthly P&amp;L</h2></div><div class="collapse-content"><div class="chart-kpis"><p class="chart-kpi" id="pnlAvgKpi">Average profit per month: <strong>₹0.00</strong></p><p class="chart-kpi" id="profitPerGramKpi">Average profit per gram: <strong>₹0.00/g</strong></p></div><div id="pnlChart"></div></div></div></section></section>
   </main>
 
   <div id="appLoadError" class="app-load-error" hidden role="alert" aria-live="assertive">
