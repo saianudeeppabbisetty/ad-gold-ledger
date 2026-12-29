@@ -5,10 +5,14 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>AD Gold Ledger</title>
   <style>
-    :root { --ink:#18222f; --muted:#697586; --paper:#f8f7f3; --card:#fff; --gold:#bd8c25; --gold-pale:#f7edd4; --green:#137a55; --red:#c53d3d; --line:#e9e5dd; }
+    :root { --ink:#18222f; --muted:#697586; --paper:#f8f7f3; --card:#fff; --gold:#bd8c25; --gold-pale:#f7edd4; --green:#137a55; --red:#c53d3d; --line:#e9e5dd;
+      --quick-notepad-input-min-h: 220px;   /* increased inner content (textarea) height */
+      --quick-notepad-panel-min-h: 240px;   /* increase this to match panel height */
+      --quick-notepad-font-size: 14px;
+    }
     * { box-sizing:border-box } body { margin:0; font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif; color:var(--ink); background:var(--paper); }
     header { background:#17212c; color:white; padding:34px 32px; display:flex; align-items:end; justify-content:space-between; gap:20px; }
-    header h1 { margin:0; font-family:Georgia,serif; font-size:32px; font-weight:500; letter-spacing:.2px } header p { color:#bfc9d3; margin:7px 0 0; font-size:14px }
+    header h1 { margin:0; font-family:Georgia,serif; font-size:32px; font-weight:500; letter-spacing:.2px } header p { color:#bfc9d3; margin:7px 0 0; font-size:14px } /* header paragraph size */
     .gold-dot { width:13px; height:13px; background:#e4b84f; border-radius:50%; display:inline-block; margin-right:9px } button { font:inherit; cursor:pointer; border:0; border-radius:8px; padding:10px 14px; font-weight:650; }
   .ghost { background:#2a3745; color:white } .primary { background:var(--gold); color:white } .secondary { background:#edf0f3;color:#405064 } .danger { background:#fff0f0; color:var(--red); padding:6px 9px; font-size:12px }.edit { background:#edf4ff; color:#2863a6; padding:6px 9px; font-size:12px; margin-right:5px }.copy { background:#f7edd4; color:#715515; padding:6px 9px; font-size:12px; margin-right:5px }
   .actions{display:inline-flex;gap:6px;justify-content:flex-end}.icon-btn{width:30px;height:30px;padding:0;display:inline-flex;align-items:center;justify-content:center;border-radius:8px;font-size:14px;line-height:1}.icon-btn.copy{margin-right:0}.icon-btn.edit{margin-right:0}.icon-btn:focus-visible{outline:2px solid #8ea9c4;outline-offset:2px}
@@ -62,7 +66,8 @@
     .month-pnl-inline{font-size:20px;font-weight:800;line-height:1;justify-self:center;text-align:center}
     .pnl { background:#f5fbf8; border:1px solid #cce8dc; border-radius:10px; padding:15px 16px; display:flex; justify-content:space-between; align-items:center; margin-bottom:18px }.pnl span { color:var(--muted); font-size:13px }.pnl strong { font-size:22px }
     table { border-collapse:collapse; width:100%; font-size:13px } th { text-align:left; color:var(--muted); font-size:11px; letter-spacing:.04em; text-transform:uppercase; padding:0 10px 9px } td { padding:12px 10px; border-top:1px solid var(--line) }.right{text-align:right}.badge { border-radius:999px; padding:4px 8px; font-size:11px; font-weight:700 }.buy{background:#edf4ff;color:#2863a6}.sell{background:#fff0f0;color:#b63c3c}.empty { color:var(--muted); text-align:center; padding:34px 10px }
-  .small { font-size:12px; color:var(--muted) }.footer-actions { display:flex; justify-content:space-between; align-items:center; margin-top:18px }.content-layout{min-width:0}.charts-wrap{margin-top:28px}.chart-range-tools{display:flex;flex-wrap:wrap;gap:10px;justify-content:flex-end;align-items:end;margin:0 0 10px}.chart-range-tools label{display:grid;gap:5px;font-size:12px;color:var(--muted);font-weight:600}.chart-range-tools select,.chart-range-tools input{min-width:140px;padding:8px 10px}#chartPeriod{min-width:0;width:auto;padding-right:10px}.chart-custom-range{display:flex;gap:10px;align-items:end}.chart-custom-range.is-hidden{display:none}.charts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px}.chart{min-height:270px;padding:24px}.chart h2{margin-bottom:4px}.chart-subtitle{font-size:12px;color:var(--muted);margin:0 0 13px}.chart-kpis{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:start}.chart-kpi{font-size:12px;color:#516072;font-weight:700;margin:0 0 12px}.chart-kpi strong{color:var(--ink)}#inventoryAvgKpi strong{color:var(--gold)}.chart-kpi.positive strong{color:var(--green)}.chart-kpi.negative strong{color:var(--red)}.chart svg{display:block;width:100%;height:205px;overflow:visible}.chart-axis,.chart-grid{stroke:#dcd7cd;stroke-width:1}.chart-grid{stroke-dasharray:2 3}.chart-line{fill:none;stroke:var(--gold);stroke-width:3;stroke-linecap:round;stroke-linejoin:round}.chart-dot{fill:white;stroke:#bd8c25;stroke-width:3}.chart-bar{fill:#bd8c25}.chart-bar.loss{fill:#c53d3d}.chart-label{fill:#697586;font-size:10px;font-family:Inter,ui-sans-serif,sans-serif}.chart-value{fill:#18222f;font-size:11px;font-family:Inter,ui-sans-serif,sans-serif;font-weight:700}.chart-empty{color:var(--muted);font-size:13px;text-align:center;padding-top:55px}.purchase-details{display:grid;gap:13px}.purchase-details.hidden{display:none}
+  .small { font-size:12px; color:var(--muted) } /* small paragraph-like text */
+  .footer-actions { display:flex; justify-content:space-between; align-items:center; margin-top:18px }.content-layout{min-width:0}.charts-wrap{margin-top:28px}.chart-range-tools{display:flex;flex-wrap:wrap;gap:10px;justify-content:flex-end;align-items:end;margin:0 0 10px}.chart-range-tools label{display:grid;gap:5px;font-size:12px;color:var(--muted);font-weight:600}.chart-range-tools select,.chart-range-tools input{min-width:140px;padding:8px 10px}#chartPeriod{min-width:0;width:auto;padding-right:10px}.chart-custom-range{display:flex;gap:10px;align-items:end}.chart-custom-range.is-hidden{display:none}.charts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px}.chart{min-height:270px;padding:24px}.chart h2{margin-bottom:4px}.chart-subtitle{font-size:12px;color:var(--muted);margin:0 0 13px}.chart-kpis{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:start}.chart-kpi{font-size:12px;color:#516072;font-weight:700;margin:0 0 12px}.chart-kpi strong{color:var(--ink)}#inventoryAvgKpi strong{color:var(--gold)}.chart-kpi.positive strong{color:var(--green)}.chart-kpi.negative strong{color:var(--red)}.chart svg{display:block;width:100%;height:205px;overflow:visible}.chart-axis,.chart-grid{stroke:#dcd7cd;stroke-width:1}.chart-grid{stroke-dasharray:2 3}.chart-line{fill:none;stroke:var(--gold);stroke-width:3;stroke-linecap:round;stroke-linejoin:round}.chart-dot{fill:white;stroke:#bd8c25;stroke-width:3}.chart-bar{fill:#bd8c25}.chart-bar.loss{fill:#c53d3d}.chart-label{fill:#697586;font-size:10px;font-family:Inter,ui-sans-serif,sans-serif}.chart-value{fill:#18222f;font-size:11px;font-family:Inter,ui-sans-serif,sans-serif;font-weight:700}.chart-empty{color:var(--muted);font-size:13px;text-align:center;padding-top:55px}.purchase-details{display:grid;gap:13px}.purchase-details.hidden{display:none}
     /* Add transaction alignment fixes */
     .panel .collapse-content{padding-top:16px}
     #entryForm{display:grid;gap:12px;align-items:start}
@@ -73,11 +78,24 @@
     #entryForm .purchase-details{display:grid;gap:12px}
     #entryForm .row button{width:100%}
   .scratchpad{display:grid;gap:8px}
-  .scratchpad-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
-  .scratchpad-head h3{margin:0;font-size:14px}
-  .scratchpad textarea{width:100%;min-height:110px;resize:vertical;border:1px solid #d9dfe6;border-radius:8px;padding:10px;font:inherit;color:var(--ink);background:white}
-  .scratchpad-actions{display:flex;gap:8px;justify-content:flex-end}
-  .scratchpad-status{font-size:12px;color:var(--muted);min-height:16px}
+  .scratchpad textarea{
+    /* Quick notepad inner content height logic */
+    min-height: var(--quick-notepad-input-min-h);
+    resize:vertical;
+    border:1px solid #d9dfe6;
+    border-radius:8px;
+    padding:10px;
+    font:inherit;
+    color:var(--ink);
+    background:white;
+    font-size: var(--quick-notepad-font-size);
+  }
+
+  /* Match Quick notepad panel height with Current inventory panel (expanded only) */
+  .quick-notepad-panel:not(.is-collapsed) .collapse-content,
+  .inventory-panel:not(.is-collapsed) .collapse-content{
+    min-height: var(--quick-notepad-panel-min-h);
+  }
 
     /* keep Monthly P&L heading in one line */
     .report-head h2{white-space:nowrap}
@@ -130,6 +148,27 @@
   .header-actions button[disabled]:hover{
     transform:none;
   }
+
+  .quick-notepad-panel .panel-heading{
+    width:100%;
+  }
+  .quick-notepad-panel .quick-notepad-title-row{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:10px;
+    flex:1;
+    min-width:0;
+  }
+  .quick-notepad-panel .quick-notepad-title-row h2{
+    margin:0;
+  }
+  .quick-notepad-panel .save-note-emoji-btn{
+    padding:6px 8px;
+    min-width:36px;
+    line-height:1;
+    font-size:16px;
+  }
   </style>
 </head>
 <body>
@@ -161,12 +200,8 @@
       <div class="left-stack"><aside class="panel collapsible"><div class="panel-heading"><button class="collapse-btn" type="button">−</button><h2>Add a transaction</h2></div><div class="collapse-content"><div class="tabs"><button class="tab active" data-type="buy">Buy gold</button><button class="tab" data-type="sell">Sell gold</button></div>
   <form id="entryForm"><label>Date<input id="date" type="date" required></label><div class="row"><label>Weight (grams)<input id="grams" type="number" min="0.001" step="0.001" placeholder="e.g. 10" required></label><label>Total amount (₹)<input id="rate" type="number" min="0" step="0.01" placeholder="e.g. 15000" required></label></div><label>Cost / gram (₹)<input id="costPerGramPreview" type="text" value="—" readonly aria-live="polite"></label><div class="purchase-details" id="purchaseDetails"><div class="row"><label>Application used<input id="application" type="text" placeholder="e.g. Ajio, Myntra"></label><label>Order ID<input id="orderId" type="text" placeholder="e.g. ORD-1001"></label></div><div class="row"><label>Account holder<input id="account" type="text" placeholder="AD, sSs"></label><label>Card details<input id="card" type="text" placeholder="e.g. HDFC •••• 1234"></label></div></div><label>Notes (optional)<input id="notes" type="text" placeholder="Jeweller, purity, etc."></label><div class="row"><button class="primary" type="submit" id="saveBtn">Record purchase</button><button class="secondary" type="button" id="cancelEdit" hidden>Cancel edit</button></div></form>
       </div></aside>
-      <aside class="panel collapsible"><div class="panel-heading"><button class="collapse-btn" type="button">−</button><h2>Quick notepad</h2></div><div class="collapse-content"><div class="scratchpad" id="scratchpadWrap">
+      <aside class="panel collapsible quick-notepad-panel"><div class="panel-heading"><button class="collapse-btn" type="button">−</button><div class="quick-notepad-title-row"><h2>Quick notepad</h2><button class="secondary save-note-emoji-btn" type="button" id="scratchpadSaveBtn" title="Save note" aria-label="Save note">💾</button></div></div><div class="collapse-content"><div class="scratchpad" id="scratchpadWrap">
     <textarea id="scratchpadInput" placeholder="Write reminders, targets, follow-ups..."></textarea>
-    <div class="scratchpad-actions">
-      <button class="secondary" type="button" id="scratchpadClearBtn">Clear</button>
-      <button class="primary" type="button" id="scratchpadSaveBtn">Save note</button>
-    </div>
     <div class="scratchpad-status" id="scratchpadStatus"></div>
   </div></div></aside></div>
   <div class="reports-stack"><div class="panel collapsible is-collapsed"><div class="panel-heading"><button class="collapse-btn" type="button">+</button><div class="report-head"><h2>Monthly P&L</h2><div class="report-controls"><span id="monthPnlInline" class="month-pnl-inline">₹0.00</span><input class="month-picker" id="month" type="month"></div></div></div><div class="collapse-content"><table><caption class="sr-only">Monthly profit and loss transactions</caption><thead><tr><th>Date</th><th>Type</th><th>Weight</th><th class="right">Cost / gram</th><th class="right">Amount</th><th class="right">Profit / loss</th><th></th></tr></thead><tbody id="monthlyRows"></tbody></table></div></div><div class="panel collapsible"><div class="panel-heading"><button class="collapse-btn" type="button">−</button><h2>All transactions</h2></div><div class="collapse-content">
